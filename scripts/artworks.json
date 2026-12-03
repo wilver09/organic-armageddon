@@ -2,7 +2,7 @@
   {
     "file": "images/ghost_Island.png",
     "title": "Ghost Island",
-    "phase": "Overpopulation""file": "images/Vegas_to_heaven.png",
+    "phase": "Overpopulation",
     "featured": true,
     "caption": "Strange creatures emerging from the haze of ghost island"
   },
@@ -57,9 +57,9 @@
     "phase": "Overpopulation"
   },
   {
-    "title": "Vegas to Heaven",
-    "phase": "Pollution/Restoration",
-
+    "file": "images/Vegas_to_heaven.png",
+	"title": "Vegas to Heaven",
+    "phase": "Pollution"
   },
   {
     "file": "images/5apparitions.png",
