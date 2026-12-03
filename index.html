@@ -9,7 +9,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
   <style>
-    /* Base typography and smooth scrolling */
     html {
       scroll-behavior: smooth;
       font-family: 'Inter', sans-serif;
@@ -65,14 +64,23 @@
       transform: scaleX(1);
     }
 
-    /* Artwork cards */
+    /* Artwork cards + Copy Deterrence */
     .art-piece {
       cursor: zoom-in;
+      user-select: none;
+      -webkit-user-select: none;
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
     }
 
     .art-piece:hover {
       transform: translateY(-4px);
+    }
+
+    .protected-art {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
     }
 
     .art-piece img {
@@ -95,6 +103,7 @@
       pointer-events: none;
       transition: opacity 0.22s ease;
       user-select: none;
+      -webkit-user-select: none;
       touch-action: none;
     }
 
@@ -118,7 +127,7 @@
 
     .lb-stage img {
       max-width: 90vw;
-      max-height: 78vh;
+      max-height: 76vh;
       object-fit: contain;
       transform-origin: center center;
       transition: transform 0.08s ease-out;
@@ -136,6 +145,28 @@
       transform: translateY(10px);
       pointer-events: none;
     }
+
+    /* Contact Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 3, 8, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-teal-500/30 selection:text-teal-200">
@@ -151,18 +182,80 @@
     <div class="flex flex-wrap items-center gap-3 text-xs text-neutral-300">
       <span class="px-2.5 py-1 rounded-full bg-[#240d1e] border border-teal-500/30">6 Ecological Phases</span>
       <span id="total-works-badge" class="px-2.5 py-1 rounded-full bg-[#240d1e] border border-teal-500/30">28 Works</span>
-      <span class="hidden sm:inline text-neutral-400">Click any piece for Deep-Zoom Loupe</span>
+      <button id="open-contact-header" type="button" class="px-3.5 py-1.5 rounded-full bg-[#2eb398]/15 hover:bg-[#2eb398]/25 text-[#3cd0b2] border border-teal-500/50 font-medium transition cursor-pointer">
+        Studio Inquiry
+      </button>
     </div>
   </header>
 
-  <!-- Main Exhibition Container (Populated by gallery.js) -->
+  <!-- Main Exhibition Container -->
   <main id="gallery" class="max-w-7xl mx-auto px-4 sm:px-8 py-8"></main>
 
   <!-- Footer -->
   <footer class="max-w-7xl mx-auto px-4 sm:px-8 py-12 mt-12 border-t border-teal-500/20 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-neutral-400">
-    <p>&copy; Organic Armageddon &bull; Studio Archive</p>
-    <p>Shortcuts in Lightbox: <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">→</kbd> Step &bull; <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">Scroll / Double-Click</kbd> Zoom &bull; <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">Esc</kbd> Close</p>
+    <div class="flex items-center gap-4">
+      <p>&copy; William Lyndon Coombs &bull; All Works Protected</p>
+      <button id="open-contact-footer" type="button" class="text-[#3cd0b2] hover:underline cursor-pointer">
+        Contact Artist
+      </button>
+    </div>
+    <p>Lightbox: <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">←</kbd> <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">→</kbd> Step &bull; <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">Scroll / Double-Click</kbd> Zoom &bull; <kbd class="px-1.5 py-0.5 bg-[#240d1e] border border-teal-500/25 text-neutral-200 rounded">Esc</kbd> Close</p>
   </footer>
+
+  <!-- Studio Contact Modal -->
+  <div id="contact-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="contact-modal-title">
+    <div class="w-full max-w-md rounded-xl bg-[#1c0a17] border border-teal-500/40 p-6 sm:p-7 shadow-2xl relative">
+      <button id="close-contact-modal" type="button" aria-label="Close contact form" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-[#260e20] hover:bg-[#33132b] border border-teal-500/30 text-neutral-300 flex items-center justify-center transition cursor-pointer">
+        ✕
+      </button>
+
+      <p class="text-[11px] uppercase tracking-[0.22em] text-[#3cd0b2]">Direct Correspondence</p>
+      <h2 id="contact-modal-title" class="serif-display text-2xl sm:text-3xl font-semibold text-neutral-100 mt-0.5">
+        Studio Inquiry
+      </h2>
+      <p class="text-xs text-neutral-300/80 mt-1 mb-5">
+        Questions regarding prints, exhibitions, commissions, or specific pieces from the cycle.
+      </p>
+
+      <form id="studio-contact-form" class="space-y-4">
+        <!-- Replace YOUR_WEB3FORMS_ACCESS_KEY with your free key from web3forms.com -->
+        <input type="hidden" name="access_key" value="YOUR_WEB3FORMS_ACCESS_KEY" />
+        <input type="hidden" name="subject" id="contact-subject" value="Organic Armageddon — Studio Inquiry" />
+        <input type="checkbox" name="botcheck" class="hidden" style="display: none;" />
+
+        <div>
+          <label for="contact-name" class="block text-xs uppercase tracking-wider text-neutral-300 mb-1">Name</label>
+          <input id="contact-name" name="name" type="text" required placeholder="Your name"
+            class="w-full px-3.5 py-2 rounded-lg bg-[#12060f] border border-teal-500/30 focus:border-[#3cd0b2] focus:outline-none text-sm text-neutral-100 placeholder-neutral-500" />
+        </div>
+
+        <div>
+          <label for="contact-email" class="block text-xs uppercase tracking-wider text-neutral-300 mb-1">Email</label>
+          <input id="contact-email" name="email" type="email" required placeholder="you@example.com"
+            class="w-full px-3.5 py-2 rounded-lg bg-[#12060f] border border-teal-500/30 focus:border-[#3cd0b2] focus:outline-none text-sm text-neutral-100 placeholder-neutral-500" />
+        </div>
+
+        <div>
+          <label for="contact-artwork" class="block text-xs uppercase tracking-wider text-neutral-300 mb-1">Referenced Work (Optional)</label>
+          <input id="contact-artwork" name="artwork" type="text" placeholder="General series inquiry"
+            class="w-full px-3.5 py-2 rounded-lg bg-[#12060f] border border-teal-500/30 focus:border-[#3cd0b2] focus:outline-none text-sm text-[#3cd0b2] placeholder-neutral-500" />
+        </div>
+
+        <div>
+          <label for="contact-message" class="block text-xs uppercase tracking-wider text-neutral-300 mb-1">Message</label>
+          <textarea id="contact-message" name="message" rows="4" required placeholder="Write your message..."
+            class="w-full px-3.5 py-2 rounded-lg bg-[#12060f] border border-teal-500/30 focus:border-[#3cd0b2] focus:outline-none text-sm text-neutral-100 placeholder-neutral-500 resize-none"></textarea>
+        </div>
+
+        <div id="contact-status" class="text-xs hidden"></div>
+
+        <button id="contact-submit" type="submit"
+          class="w-full py-2.5 rounded-lg bg-[#2eb398] hover:bg-[#3cd0b2] text-[#12060f] font-semibold text-sm tracking-wide transition cursor-pointer">
+          Send Message
+        </button>
+      </form>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -177,7 +270,6 @@
       "Restoration"
     ];
 
-    // Subtle dark-magenta ambient shifts per ecological phase
     const PHASE_AMBIENT = {
       "Pollution": "#180813",
       "Overpopulation": "#1b0915",
@@ -193,7 +285,6 @@
     let orderedPieces = [];
     let currentIndex = 0;
 
-    // Loupe transform state
     let scale = 1;
     let translateX = 0;
     let translateY = 0;
@@ -201,7 +292,6 @@
     let startX = 0;
     let startY = 0;
 
-    // Fallback manifest used automatically when previewing inside Canvas (blob:)
     const SANDBOX_FALLBACK = [
       { "file": "images/Vegas_to_heaven.png", "title": "Vegas to Heaven", "phase": "Pollution/Restoration", "featured": true, "caption": "A diptych spanning the series' full arc — hell and heaven, side by side." },
       { "file": "images/amphibianjudgement.png", "title": "Amphibian Judgement", "phase": "Pollution" },
@@ -233,7 +323,6 @@
       { "file": "images/skyeyes.png", "title": "Sky Eyes", "phase": "Restoration" }
     ];
 
-    // Generates a dark-magenta & tourmaline placeholder plate when local images aren't accessible
     function buildSandboxPlate(piece) {
       const w = piece.featured ? 1200 : 600;
       const h = piece.featured ? 460 : 750;
@@ -245,6 +334,20 @@
         <text x="50%" y="${h / 2 + 72}" fill="#3cd0b2" font-family="sans-serif" font-size="11" letter-spacing="2" text-anchor="middle">${piece.file}</text>
       </svg>`;
       return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
+
+    function setupCopyDeterrence() {
+      document.addEventListener("contextmenu", (e) => {
+        if (e.target.closest(".art-piece, .featured-piece, #lb-stage")) {
+          e.preventDefault();
+        }
+      });
+
+      document.addEventListener("dragstart", (e) => {
+        if (e.target.tagName === "IMG") {
+          e.preventDefault();
+        }
+      });
     }
 
     async function initGallery() {
@@ -294,7 +397,8 @@
         const img = document.createElement("img");
         img.src = isSandbox ? buildSandboxPlate(piece) : piece.file;
         img.alt = piece.title || "Featured piece";
-        img.className = "w-full max-h-[65vh] object-contain mx-auto transition duration-500 group-hover:scale-[1.01]";
+        img.draggable = false;
+        img.className = "protected-art w-full max-h-[65vh] object-contain mx-auto transition duration-500 group-hover:scale-[1.01]";
 
         const zoomHint = document.createElement("span");
         zoomHint.className = "absolute top-3 right-3 px-3 py-1 rounded-full text-[11px] uppercase tracking-wider bg-[#160812]/85 text-[#3cd0b2] border border-teal-500/40 opacity-90 group-hover:opacity-100";
@@ -392,7 +496,8 @@
           img.src = isSandbox ? buildSandboxPlate(piece) : piece.file;
           img.alt = piece.title || phase;
           img.loading = "lazy";
-          img.className = "w-full h-auto block object-cover";
+          img.draggable = false;
+          img.className = "protected-art w-full h-auto block object-cover";
 
           imgFrame.appendChild(img);
 
@@ -429,7 +534,7 @@
     }
 
     // =========================================================================
-    // 3. SCROLL OBSERVER (Syncs sticky phase bar & subtle ambient tone)
+    // 3. SCROLL OBSERVER
     // =========================================================================
     function setupScrollObserver() {
       const sections = document.querySelectorAll(".phase-section");
@@ -479,25 +584,28 @@
             <span id="lb-zoom-readout" class="px-2 py-0.5 rounded bg-[#240d1e] border border-teal-500/30 text-[#3cd0b2] font-mono">100%</span>
           </div>
           <div class="flex items-center gap-1.5 sm:gap-2">
-            <button id="lb-zoom-out" class="px-3 py-1.5 rounded bg-[#220c1c]/90 hover:bg-[#2e1026] border border-teal-500/30 text-neutral-100 transition" title="Zoom Out (-)">−</button>
-            <button id="lb-zoom-in" class="px-3 py-1.5 rounded bg-[#220c1c]/90 hover:bg-[#2e1026] border border-teal-500/30 text-neutral-100 transition" title="Zoom In (+)">+</button>
-            <button id="lb-reset" class="px-3 py-1.5 rounded bg-[#220c1c]/90 hover:bg-[#2e1026] border border-teal-500/30 text-neutral-100 transition" title="Reset View (0)">Reset</button>
-            <button id="lb-close" class="ml-1 px-3 py-1.5 rounded bg-[#220c1c]/90 hover:border-[#3cd0b2] border border-teal-500/30 text-neutral-100 transition" title="Close (Esc)">✕ Close</button>
+            <button id="lb-zoom-out" class="px-3 py-1.5 rounded bg-[#220c1c]/90 hover:bg-[#2e1026] border border-teal-500/30 text-neutral-100 transition cursor-pointer" title="Zoom Out (-)">−</button>
+            <button id="lb-zoom-in" class="px-3 py-1.5 rounded bg-[#220c1c]/90 hover:bg-[#2e1026] border border-teal-500/30 text-neutral-100 transition cursor-pointer" title="Zoom In (+)">+</button>
+            <button id="lb-reset" class="px-3 py-1.5 rounded bg-[#220c1c]/90 hover:bg-[#2e1026] border border-teal-500/30 text-neutral-100 transition cursor-pointer" title="Reset View (0)">Reset</button>
+            <button id="lb-close" class="ml-1 px-3 py-1.5 rounded bg-[#220c1c]/90 hover:border-[#3cd0b2] border border-teal-500/30 text-neutral-100 transition cursor-pointer" title="Close (Esc)">✕ Close</button>
           </div>
         </div>
 
-        <button id="lb-prev" aria-label="Previous work" class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#220c1c]/85 hover:bg-[#2e1026] border border-teal-500/35 hover:border-[#3cd0b2] text-neutral-100 text-xl flex items-center justify-center transition">‹</button>
+        <button id="lb-prev" aria-label="Previous work" class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#220c1c]/85 hover:bg-[#2e1026] border border-teal-500/35 hover:border-[#3cd0b2] text-neutral-100 text-xl flex items-center justify-center transition cursor-pointer">‹</button>
 
         <div id="lb-stage" class="lb-stage">
-          <img id="lb-img" src="" alt="" draggable="false" />
+          <img id="lb-img" class="protected-art" src="" alt="" draggable="false" />
         </div>
 
-        <button id="lb-next" aria-label="Next work" class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#220c1c]/85 hover:bg-[#2e1026] border border-teal-500/35 hover:border-[#3cd0b2] text-neutral-100 text-xl flex items-center justify-center transition">›</button>
+        <button id="lb-next" aria-label="Next work" class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-[#220c1c]/85 hover:bg-[#2e1026] border border-teal-500/35 hover:border-[#3cd0b2] text-neutral-100 text-xl flex items-center justify-center transition cursor-pointer">›</button>
 
         <div id="lb-footer" class="lb-footer px-6 py-4 bg-gradient-to-t from-[#12050e]/95 via-[#160812]/85 to-transparent text-center z-10">
           <div id="lb-phase" class="text-[11px] uppercase tracking-[0.2em] text-[#3cd0b2]"></div>
           <h3 id="lb-title" class="serif-display text-xl sm:text-2xl font-semibold text-neutral-100 mt-0.5"></h3>
           <p id="lb-caption" class="text-xs sm:text-sm text-neutral-300/85 max-w-xl mx-auto mt-1"></p>
+          <button id="lb-inquire-btn" type="button" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#240d1e] hover:bg-[#2eb398]/20 border border-teal-500/35 text-[11px] uppercase tracking-wider text-[#3cd0b2] transition cursor-pointer">
+            Inquire About This Work
+          </button>
         </div>
       `;
       document.body.appendChild(lb);
@@ -511,14 +619,17 @@
       document.getElementById("lb-zoom-out").addEventListener("click", () => adjustZoom(-0.5));
       document.getElementById("lb-reset").addEventListener("click", resetTransform);
 
-      // Mouse wheel zoom
+      document.getElementById("lb-inquire-btn").addEventListener("click", () => {
+        const piece = orderedPieces[currentIndex];
+        openContactModal(piece ? `${piece.title} (${piece.phase})` : "");
+      });
+
       stage.addEventListener("wheel", (e) => {
         e.preventDefault();
         const delta = e.deltaY < 0 ? 0.35 : -0.35;
         adjustZoom(delta);
       }, { passive: false });
 
-      // Double-click toggle zoom
       stage.addEventListener("dblclick", () => {
         if (scale > 1) {
           resetTransform();
@@ -528,7 +639,6 @@
         }
       });
 
-      // Mouse drag to pan
       stage.addEventListener("mousedown", (e) => {
         if (scale <= 1) return;
         isDragging = true;
@@ -549,7 +659,6 @@
         stage.classList.remove("dragging");
       });
 
-      // Touch drag / swipe support
       let touchStartX = 0;
       let touchStartY = 0;
       stage.addEventListener("touchstart", (e) => {
@@ -582,13 +691,16 @@
         isDragging = false;
       });
 
-      // Click empty backdrop when unzoomed to close
       stage.addEventListener("click", (e) => {
         if (e.target === stage && scale === 1) closeLightbox();
       });
 
-      // Keyboard navigation
       document.addEventListener("keydown", (e) => {
+        const contactModal = document.getElementById("contact-modal");
+        if (contactModal && contactModal.classList.contains("open")) {
+          if (e.key === "Escape") closeContactModal();
+          return;
+        }
         if (!lb.classList.contains("open")) return;
         if (e.key === "Escape") closeLightbox();
         if (e.key === "ArrowRight") stepLightbox(1);
@@ -658,7 +770,101 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", initGallery);
+    // =========================================================================
+    // 5. STUDIO CONTACT MODAL & WEB3FORMS SUBMISSION
+    // =========================================================================
+    function openContactModal(artworkContext = "") {
+      const modal = document.getElementById("contact-modal");
+      const artworkInput = document.getElementById("contact-artwork");
+      const subjectInput = document.getElementById("contact-subject");
+      const status = document.getElementById("contact-status");
+
+      if (status) {
+        status.classList.add("hidden");
+        status.textContent = "";
+      }
+
+      if (artworkInput) {
+        artworkInput.value = artworkContext;
+      }
+      if (subjectInput) {
+        subjectInput.value = artworkContext
+          ? `Organic Armageddon Inquiry — ${artworkContext}`
+          : "Organic Armageddon — Studio Inquiry";
+      }
+
+      modal.classList.add("open");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeContactModal() {
+      const modal = document.getElementById("contact-modal");
+      modal.classList.remove("open");
+      const lb = document.getElementById("art-lightbox");
+      if (!lb || !lb.classList.contains("open")) {
+        document.body.style.overflow = "";
+      }
+    }
+
+    function setupContactForm() {
+      const modal = document.getElementById("contact-modal");
+      const form = document.getElementById("studio-contact-form");
+      const status = document.getElementById("contact-status");
+      const submitBtn = document.getElementById("contact-submit");
+
+      document.getElementById("open-contact-header").addEventListener("click", () => openContactModal(""));
+      document.getElementById("open-contact-footer").addEventListener("click", () => openContactModal(""));
+      document.getElementById("close-contact-modal").addEventListener("click", closeContactModal);
+
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeContactModal();
+      });
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Sending...";
+        status.classList.remove("hidden", "text-rose-400", "text-[#3cd0b2]");
+
+        const formData = new FormData(form);
+        const object = Object.fromEntries(formData);
+        const json = JSON.stringify(object);
+
+        try {
+          const response = await fetch("https://api.web3forms.com/submit", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: json
+          });
+          const result = await response.json();
+
+          if (response.status === 200) {
+            status.textContent = "Message received. Thank you for reaching out.";
+            status.classList.add("text-[#3cd0b2]");
+            form.reset();
+            setTimeout(closeContactModal, 1800);
+          } else {
+            status.textContent = result.message || "Unable to send message right now.";
+            status.classList.add("text-rose-400");
+          }
+        } catch (err) {
+          status.textContent = "Network error — please try again shortly.";
+          status.classList.add("text-rose-400");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send Message";
+        }
+      });
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      setupCopyDeterrence();
+      setupContactForm();
+      initGallery();
+    });
   </script>
 </body>
 </html>
