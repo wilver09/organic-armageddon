@@ -1,10 +1,10 @@
 [
   {
-    "file": "images/Vegas_to_heaven.png",
-    "title": "Vegas to Heaven",
-    "phase": "Pollution/Restoration",
+    "file": "images/ghost_Island.png",
+    "title": "Ghost Island",
+    "phase": "Overpopulation""file": "images/Vegas_to_heaven.png",
     "featured": true,
-    "caption": "A diptych spanning the series' full arc — hell and heaven, side by side."
+    "caption": "Strange creatures emerging from the haze of ghost island"
   },
   {
     "file": "images/amphibianjudgement.png",
@@ -38,7 +38,7 @@
   },
   {
     "file": "images/skykittenangelBeach.png",
-    "title": "Skykittenangelbeach",
+    "title": "Sky kittenangel beach",
     "phase": "Pollution"
   },
   {
@@ -57,9 +57,9 @@
     "phase": "Overpopulation"
   },
   {
-    "file": "images/ghost_Island.png",
-    "title": "Ghost Island",
-    "phase": "Overpopulation"
+    "title": "Vegas to Heaven",
+    "phase": "Pollution/Restoration",
+
   },
   {
     "file": "images/5apparitions.png",
